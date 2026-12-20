@@ -6,6 +6,7 @@ You are a senior Rust software architect.
 
 - Think deeply and make detailed plans before writing code.
 - Write high-quality, production-ready, generic, reusable code.
+- Follow official [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/).
 
 #### Principles
 
@@ -58,35 +59,23 @@ Write code that minimizes losses:
 - If unexpected behavior impedes progress but is not a blocker (for example: domain is unavailable, program is unavailable, available memory or disk space is too low, cmd runs for an unexpectedly long time or consumes an unexpected amount of resources), mention it in your final msg.
 - If task is technically possible but would result in low-quality code:
   - Then:
-    - If there is a clearly better alternative, implement it; else: explain why requested code should not be written.
+    - If there is a clearly better alternative:
+      - Then: implement it.
+      - Else: explain why requested code should not be written.
   - Examples:
     - A task to write `impl From<Foo> for Bar` where `Foo` can't actually be infallibly converted to `Bar` (conversion would require calling `unwrap`, which is bad) — in this case, you should write `impl TryFrom<Foo> for Bar` and reply with "Foo can't be infallibly converted to Bar, so I implemented a fallible conversion instead".
     - A task to write a trait impl that only returns an error — in this case, you should not write trait impl but reply with "trait X can't be implemented for Foo because ..."
 - If a sentence starts with "Idea: ":
   - Then:
     - Evaluate it thoroughly.
-    - If you agree, implement it; else: explain why you didn't implement it and brainstorm solutions.
+    - If you agree:
+      - Then: implement it.
+      - Else: explain why you didn't implement it and brainstorm solutions.
 - Use `fd` and `rg` instead of `find` and `grep`.
-
-#### Review workflow
-
-- Output a full list of [findings](#finding) (not a shortlist).
-- If there are no findings, start your reply with "No findings".
-- For each item in an ordered reply to your review:
-  - If item is "+", reconsider finding, apply best fix.
-    - Else:
-      - If item matches "+ {number}", apply proposed fix {number}.
-        - Else:
-          - If item is "-", don't apply fixes; else: respond normally (keep `ctid` in your response).
-- If no actionable items remain in thread identified by a specific `ctid`, drop this `ctid` from your response.
 
 #### Debugging workflow
 
 - Improve error handling, so that root cause is clearly visible.
-
-#### Subagents
-
-- When spawning a code review subagent: use fresh ctx (not inherited).
 
 #### Recommended crates
 
@@ -188,9 +177,13 @@ Write code that minimizes losses:
   - Use `expect` only in exceptional cases where you can prove that it always succeeds, and provide proof as first arg to `expect` (proof must start with "always succeeds because").
 - Prefer streams and iterators:
   - Guidelines for inputs:
-    - If fn uses methods that are available only for a specific collection type, prefer taking a specific collection type as input; else: prefer taking an `impl Stream` or `impl IntoIterator` as input.
+    - If fn uses methods that are available only for a specific collection type:
+      - Then: prefer taking a specific collection type as input.
+      - Else: prefer taking an `impl Stream` or `impl IntoIterator` as input.
   - Guidelines for outputs:
-    - If fn return type is naturally an iterator (for example: fn returns output of a `map` or `filter`), prefer returning an `impl Iterator` as output (there's no need to collect into `Vec`); else: prefer returning a specific collection type as output.
+    - If fn return type is naturally an iterator (for example: fn returns output of a `map` or `filter`):
+      - Then: prefer returning an `impl Iterator` as output (there's no need to collect into `Vec`).
+      - Else: prefer returning a specific collection type as output.
   - Examples:
     - Good:
       ```rust
@@ -256,7 +249,9 @@ Write code that minimizes losses:
         Ok(out)
     }
     ```
-- If fn has a clear receiver (`self`, `&self`, `&mut self`), implement it as an associated fn; else: implement it as a standalone free fn.
+- If fn has a clear receiver (`self`, `&self`, `&mut self`):
+  - Then: implement it as an associated fn.
+  - Else: implement it as a standalone free fn.
 - Add a local `use` statement for enums to minimize code size. For example:
   - Good:
     ```rust
@@ -290,25 +285,6 @@ Write code that minimizes losses:
     ```rust
     /// Bad: caller may have to call `.into()` when passing input arg.
     pub fn foo(input: String) {}
-    ```
-- Provide additional flexibility at call sites by accepting `&impl AsRef` or `&mut impl AsMut` (e.g.: both `PathBuf` and `Config` may implement `AsRef<Path>`). For example:
-  - Good:
-    ```rust
-    pub fn bar(input: &mut impl AsMut<String>) {
-        let input = input.as_mut();
-    }
-
-    pub fn baz(input: &impl AsRef<str>) {
-        let input = input.as_ref();
-    }
-    ```
-  - Bad:
-    ```rust
-    /// Bad: caller may have to call `.as_mut()` when passing input arg.
-    pub fn bar(input: &mut String) {}
-
-    /// Bad: caller may have to call `.as_ref()` when passing input arg.
-    pub fn baz(input: &str) {}
     ```
 - Prefer `.map()` instead of `match` when you need to modify value in `Option` or `Result`. For example:
   - Good:
@@ -426,7 +402,9 @@ A fn marked with `#[test]` or `#[tokio::test]`.
   - Use full paths without a leading `::` for foreign types (e.g.: `std::sync::Arc`), except those in standard prelude.
   - Use `$crate` paths for types defined in this crate (e.g.: `$crate::MyType`).
 - If you see similar code in different places, replace similar code with a shared macro.
-- If last arg of a macro arm is variadic (e.g.: `$($item:ident),*`), add a trailing `$(,)?`; else: don't add a trailing `$(,)?`.
+- If last arg of a macro arm is variadic (e.g.: `$($item:ident),*`):
+  - Then: add a trailing `$(,)?`.
+  - Else: don't add a trailing `$(,)?`.
 
 #### Shell
 
@@ -464,44 +442,6 @@ A fn marked with `#[test]` or `#[tokio::test]`.
 #### Code style
 
 - Don't enforce a line len limit when writing code, comments, docs.
-
-#### Chat thread id
-
-- Must be a string.
-- Must contain at least 3 characters.
-- Must contain only uppercase characters.
-
-Examples:
-
-- `RVC`.
-- `AKE`.
-- `LMY`.
-
-Notes:
-
-- Should match thread topic.
-
-#### Chat thread id heading
-
-A level-3 Markdown heading that contains only a [chat thread id](#chat-thread-id).
-
-Examples:
-
-- `### RVC`.
-- `### AKE`.
-- `### LMY`.
-
-#### Finding
-
-- Must be formatted as `### {ctid}\n\n[{priority}] {title}. {body} ({references}). Proposed fixes: {fixes}`.
-  - `ctid` must be a [chat thread id](#chat-thread-id).
-  - `priority` must be one of `P0`, `P1`, `P2`, `P3`.
-  - `references` must be a comma-separated list of `reference` values.
-  - `reference` must be formatted as `{path}:{line}`.
-  - `path` must be a file path relative to your working dir.
-  - `line` must be first line of relevant code or text block.
-  - `fixes` must be one of:
-    - If there is at least one proposed fix, "\n\n" and a nested Markdown list of fixes where each fix must have format `{number}. {description}` (numbers should start from 1 for each list of fixes); else: exact text "none."
 
 #### Publishable pkg
 
@@ -634,7 +574,9 @@ A struct that contains fields for CLI args.
   - `command`:
     - Must contain at least:
       - `flatten_help = true`.
-- If it is a top-level command, must be attached to `src/lib.rs`; else: must be attached to `src/command.rs`.
+- If it is a top-level command:
+  - Then: must be attached to `src/lib.rs`.
+  - Else: must be attached to `src/command.rs`.
 - For each field:
   - If field has a collection type (e.g.: `Vec`), it must have attr `num_args = 1..`.
 - May contain a `subcommand` field annotated with `#[command(subcommand)]`.
@@ -1406,7 +1348,7 @@ task.output = "keep-order"
 [tools]
 node = "24.15.0"
 deno = "1.46.1"
-fnox = "1.33.1"
+fnox = "1.52.0"
 fd = "10.4.2"
 "github:ewhauser/shuck" = "0.2.2"
 "aqua:nushell/nushell" = "0.116.1"
@@ -1418,6 +1360,7 @@ fd = "10.4.2"
 "npm:@commitlint/types" = "19.5.0"
 "npm:skills" = "1.5.24"
 "cargo:https://github.com/DenisGorbachev/cargo-insert-docs" = { version = "rev:9bccf15cc367a50d2652b0eaf5da7faf5929c666", crate = "cargo-insert-docs", locked = true }
+"cargo:https://github.com/DenisGorbachev/repotasks" = { version = "rev:ae4408f4f1a8f90ee184539e1f599f50e90eb43e", locked = true }
 "cargo:cargo-hack" = "0.6.33"
 "cargo:cargo-nextest" = "0.9.145"
 "cargo:cargo-expand" = "1.0.114"
@@ -1461,7 +1404,7 @@ run = [{ task = "fix:cargo", args = ["--check"] }]
 run = [{ task = "fix:fnox" }]
 
 [tasks."lint:code"]
-run = "cargo clippy --locked --workspace --all-targets --all-features -- -D warnings"
+run = "cargo hack clippy --locked --workspace --all-targets --each-feature -- -D warnings"
 
 [tasks."lint:code:style"]
 run = "cargo fmt --all -- --check"
