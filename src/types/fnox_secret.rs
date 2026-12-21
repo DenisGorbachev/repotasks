@@ -1,5 +1,5 @@
 use age::decrypt;
-use age::x25519::Identity;
+use age::pq::Identity;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use errgonomic::handle;
@@ -26,7 +26,11 @@ impl FnoxSecret {
                 value: Some(value),
                 sync,
             } if provider == "age" => {
-                let ciphertext = handle!(STANDARD.decode(value), DecodeFailed, value);
+                let encoded = value
+                    .strip_prefix("fnox-age-batch-v1:")
+                    .and_then(|batch| batch.split_once(':'))
+                    .map_or(value.as_str(), |(wrapped_key, _)| wrapped_key);
+                let ciphertext = handle!(STANDARD.decode(encoded), DecodeFailed, value);
                 Ok(sync.is_some() || decrypt(identity, &ciphertext).is_err())
             }
             _ => Ok(false),

@@ -48,6 +48,19 @@ impl OpVault {
             title
         )
     }
+
+    pub fn rename_item(&self, sh: &Shell, id: &str, title: &str) -> Result<(), OpVaultRenameItemError> {
+        use OpVaultRenameItemError::*;
+        let vault = &self.0;
+        map_err!(
+            cmd!(sh, "op item edit {id} --vault {vault} --title {title}")
+                .ignore_stdout()
+                .run(),
+            OpItemEditFailed,
+            id,
+            title
+        )
+    }
 }
 
 impl From<String> for OpVault {
@@ -80,4 +93,10 @@ pub enum OpVaultFindItemError {
 pub enum OpVaultCreatePasswordItemError {
     #[error("failed to create 1Password item '{title}'")]
     OpItemCreateFailed { source: xshell::Error, title: String },
+}
+
+#[derive(Error, Debug)]
+pub enum OpVaultRenameItemError {
+    #[error("failed to rename 1Password item '{id}' to '{title}'")]
+    OpItemEditFailed { source: xshell::Error, id: String, title: String },
 }

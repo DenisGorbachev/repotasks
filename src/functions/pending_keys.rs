@@ -1,5 +1,5 @@
 use crate::{FNOX_CONFIG, FnoxConfig, FnoxConfigSecretsToReencryptError, TEST_PROFILE};
-use age::x25519::Identity;
+use age::pq::Identity;
 use errgonomic::{ErrVec, handle, handle_iter};
 use thiserror::Error;
 use xshell::Shell;

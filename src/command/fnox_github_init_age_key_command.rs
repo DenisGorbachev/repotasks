@@ -1,4 +1,4 @@
-use crate::{CommitFnoxConfigIfChangedError, ConfigureTestAgeEncryptionError, FNOX_AGE_KEY, FNOX_CONFIG, GetOrCreateCiAgeIdentityError, GithubRepo, GithubRepoOriginError, GithubRepoSetSecretError, OpVault, RequireCleanRepoError, commit_fnox_config_if_changed, configure_test_age_encryption, get_or_create_ci_age_identity, require_clean_repo};
+use crate::{CommitFnoxConfigIfChangedError, ConfigureTestAgeEncryptionError, FNOX_AGE_KEY, FNOX_CONFIG, GetOrCreateCiAgeIdentityError, GithubRepo, GithubRepoOriginError, GithubRepoSetSecretError, OpVault, RequireCleanRepoError, RequirePqRecipientsError, commit_fnox_config_if_changed, configure_test_age_encryption, get_or_create_ci_age_identity, require_clean_repo, require_pq_recipients};
 use clap::Parser;
 use errgonomic::handle;
 use std::process::ExitCode;
@@ -23,6 +23,7 @@ impl FnoxGithubInitAgeKeyCommand {
         let root = handle!(cmd!(sh, "git rev-parse --show-toplevel").read(), GitRevParseFailed);
         sh.change_dir(root);
         handle!(require_clean_repo(&sh), RequireCleanRepoFailed);
+        handle!(require_pq_recipients(&sh), RequirePqRecipientsFailed);
         let repo = handle!(GithubRepo::origin(&sh), OriginFailed);
         let identity = handle!(get_or_create_ci_age_identity(&sh, &vault, &repo), GetOrCreateCiAgeIdentityFailed, vault, repo);
         handle!(configure_test_age_encryption(&sh, &identity), ConfigureTestAgeEncryptionFailed);
@@ -40,6 +41,8 @@ pub enum FnoxGithubInitAgeKeyCommandRunError {
     GitRevParseFailed { source: xshell::Error },
     #[error("repository is not ready for this task")]
     RequireCleanRepoFailed { source: RequireCleanRepoError },
+    #[error("'{FNOX_CONFIG}' is not ready for a post-quantum CI age key")]
+    RequirePqRecipientsFailed { source: RequirePqRecipientsError },
     #[error("failed to resolve the GitHub repository of the origin remote")]
     OriginFailed { source: GithubRepoOriginError },
     #[error("failed to get or create the CI age key for '{}' in 1Password vault '{}'", repo.0, vault.0)]

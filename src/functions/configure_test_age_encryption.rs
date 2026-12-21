@@ -1,5 +1,5 @@
 use crate::{ApplyTestAgeEncryptionError, FNOX_CONFIG, RunInTerminalError, apply_test_age_encryption, run_in_terminal};
-use age::x25519::Identity;
+use age::pq::Identity;
 use errgonomic::handle;
 use thiserror::Error;
 use xshell::{Shell, cmd};

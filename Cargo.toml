@@ -68,7 +68,7 @@ title = ""
 workspace = true
 
 [dependencies]
-age = "0.12.1"
+age = "0.13.0"
 base64 = "0.23.1"
 clap = { version = "4.6.9", features = ["derive", "env"] }
 errgonomic = { git = "https://github.com/DenisGorbachev/errgonomic", features = ["process"] }

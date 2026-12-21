@@ -1,3 +1,7 @@
+mod age_identity;
+
+pub use age_identity::*;
+
 mod fnox_config;
 
 pub use fnox_config::*;

@@ -1,5 +1,5 @@
 use crate::{FNOX_CONFIG, PendingKeysError, RunInTerminalError, TEST_PROFILE, pending_keys, run_in_terminal};
-use age::x25519::Identity;
+use age::pq::Identity;
 use errgonomic::{handle, handle_bool};
 use thiserror::Error;
 use xshell::{Shell, cmd};

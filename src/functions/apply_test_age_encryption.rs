@@ -1,5 +1,5 @@
 use crate::{ReencryptTestSecretsError, UpdateRecipientsError, reencrypt_test_secrets, update_recipients};
-use age::x25519::Identity;
+use age::pq::Identity;
 use errgonomic::{handle, map_err};
 use thiserror::Error;
 use xshell::Shell;
