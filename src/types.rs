@@ -18,6 +18,10 @@ mod github_repo;
 
 pub use github_repo::*;
 
+mod index_version;
+
+pub use index_version::*;
+
 mod op_item;
 
 pub use op_item::*;
@@ -29,3 +33,11 @@ pub use op_item_field::*;
 mod op_vault;
 
 pub use op_vault::*;
+
+mod package_id;
+
+pub use package_id::*;
+
+mod sparse_index;
+
+pub use sparse_index::*;

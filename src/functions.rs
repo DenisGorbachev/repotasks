@@ -26,6 +26,10 @@ mod get_toml_item_mut;
 
 pub use get_toml_item_mut::*;
 
+mod is_transient_http_error;
+
+pub use is_transient_http_error::*;
+
 mod pending_keys;
 
 pub use pending_keys::*;
@@ -38,9 +42,17 @@ mod read_fnox_document;
 
 pub use read_fnox_document::*;
 
+mod read_yanked_allowlist;
+
+pub use read_yanked_allowlist::*;
+
 mod reencrypt_test_secrets;
 
 pub use reencrypt_test_secrets::*;
+
+mod replace_yanked_package;
+
+pub use replace_yanked_package::*;
 
 mod require_clean_repo;
 
@@ -54,6 +66,14 @@ mod run_in_terminal;
 
 pub use run_in_terminal::*;
 
+mod sparse_index_path;
+
+pub use sparse_index_path::*;
+
 mod update_recipients;
 
 pub use update_recipients::*;
+
+mod update_target_sets;
+
+pub use update_target_sets::*;

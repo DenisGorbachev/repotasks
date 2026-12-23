@@ -29,6 +29,7 @@ cargo add repotasks
 ```shell
 Usage: repotasks print --path <PATH>
        repotasks fnox github init-age-key [OPTIONS]
+       repotasks fix-yanked [OPTIONS]
 
 Options:
   -h, --help     Print help
@@ -51,6 +52,26 @@ repotasks fnox github init-age-key:
       --vault <VAULT>  1Password vault for the repository key [default: Repos]
   -h, --help           Print help
   -V, --version        Print version
+
+repotasks fix-yanked:
+      --check
+          Fail instead of replacing the yanked packages
+      --manifest-path <MANIFEST_PATH>
+          [default: Cargo.toml]
+      --index-url <INDEX_URL>
+          Sparse index of crates.io or its mirror [default: https://index.crates.io/]
+      --concurrency <CONCURRENCY>
+          Maximum number of concurrent index requests [default: 32]
+      --timeout-secs <TIMEOUT_SECS>
+          Timeout of each index request in seconds [default: 30]
+      --retries <RETRIES>
+          Number of retries of each index request after a transient error [default: 3]
+      --retry-delay-secs <RETRY_DELAY_SECS>
+          Delay before each retry in seconds [default: 1]
+  -h, --help
+          Print help
+  -V, --version
+          Print version
 ```
 
 ## Other packages

@@ -14,6 +14,7 @@ pub struct Command {
 pub enum Subcommand {
     Print(PrintCommand),
     Fnox(FnoxCommand),
+    FixYanked(FixYankedCommand),
 }
 
 impl Command {
@@ -25,6 +26,7 @@ impl Command {
         match subcommand {
             Print(command) => map_err!(command.run().await, PrintCommandRunFailed),
             Fnox(command) => map_err!(command.run().await, FnoxCommandRunFailed),
+            FixYanked(command) => map_err!(command.run().await, FixYankedCommandRunFailed),
         }
     }
 }
@@ -35,6 +37,8 @@ pub enum CommandRunError {
     PrintCommandRunFailed { source: PrintCommandRunError },
     #[error("failed to run fnox command")]
     FnoxCommandRunFailed { source: FnoxCommandRunError },
+    #[error("failed to run fix-yanked command")]
+    FixYankedCommandRunFailed { source: FixYankedCommandRunError },
 }
 
 mod print_command;
@@ -52,3 +56,7 @@ pub use fnox_github_command::*;
 mod fnox_github_init_age_key_command;
 
 pub use fnox_github_init_age_key_command::*;
+
+mod fix_yanked_command;
+
+pub use fix_yanked_command::*;
